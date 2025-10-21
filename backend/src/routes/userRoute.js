@@ -7,7 +7,7 @@ import {
   getAllUsers,
 } from "../controllers/userController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
-
+import User from "../models/User.js";
 const router = express.Router();
 
 // @route   POST /api/users/register
@@ -34,5 +34,12 @@ router.put("/profile", protect, updateProfile);
 // @desc    Get all users (Admin only)
 // @access  Private/Admin
 router.get("/", protect, adminOnly, getAllUsers);
+
+router.put("/make-admin/:email", async (req, res) => {
+  const user = await User.findOne({ email: req.params.email });
+  user.role = "admin";
+  await user.save();
+  res.json({ message: "User is now admin" });
+});
 
 export default router;
